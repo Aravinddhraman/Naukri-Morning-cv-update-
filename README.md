@@ -1,5 +1,5 @@
 # Daily Naukri Update
-[![license](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://github.com/Aravinddhraman/Naukri-CV-Updated-Daily-Morning/blob/master/LICENSE) 
+[![license](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://github.com/Aravinddhraman/Naukri-Morning-cv-update-/blob/master/LICENSE) 
 [![Test](https://github.com/Aravinddhraman/Naukri-Morning-cv-update-/actions/workflows/main.yml/badge.svg?branch=master)](https://github.com/Aravinddhraman/Naukri-Morning-cv-update-/actions/workflows/main.yml)
 [![made-with-python](https://img.shields.io/badge/Made%20with-Python-1f425f.svg)](https://www.python.org/) 
 
@@ -19,7 +19,7 @@ In order to use this, you need Git, Python 3, and Google Chrome on your machine.
   - Clone or Fork this repository
     ```bash
 git clone https://github.com/Aravinddhraman/Naukri-Morning-cv-update-.git
-    cd Naukri-CV-Updated-Daily-Morning
+    cd Naukri-Morning-cv-update-
     pip install --upgrade pip
     ```
   - For detailed step-by-step instructions, see [USAGE.txt](USAGE.txt)
