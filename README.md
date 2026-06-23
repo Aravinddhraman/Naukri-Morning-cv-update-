@@ -30,9 +30,21 @@ In order to use this, you need Git, Python 3, and Google Chrome on your machine.
    # Install dependencies
    pip install -r requirements.txt
    ```
- - Edit Configuration in `constants.py` to update `RESUME_PATH`, `USERNAME`, `PASSWORD`, and `MOBILE` before running the script.
-> [!WARNING]
-   > DO NOT COMMIT or PUSH this `constants.py` file to Github. This will leak your login credentials!
+ - Set up secure file permissions
+   ```
+   # Linux/macOS:
+   bash setup_permissions.sh
+   
+   # Windows (PowerShell as Administrator):
+   icacls .env /inheritance:r /grant:r "$env:USERNAME:R"
+   ```
+ - Create your `.env` file from the template
+   ```
+   cp .env.example .env
+   # Edit .env with your actual credentials (DO NOT commit this file!)
+   ```
+ > [!WARNING]
+   > NEVER commit `.env` or any file containing credentials to Git. See [SECURITY.md](SECURITY.md) for details.
 
 ### Run the Script
 ```bash
@@ -52,6 +64,16 @@ python naukri.py
 Contributions are always welcome!
 
 Please read the [contribution guidelines](contributing.md) first.
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for complete security guidelines.
+
+Quick checklist:
+- [ ] `.env` file created with your credentials (not committed to Git)
+- [ ] Run `python check_git_safety.py` to verify no secrets in Git history
+- [ ] File permissions set via `setup_permissions.sh`
+- [ ] Naukri account has 2FA enabled (if supported)
 
 ## Disclaimer
 

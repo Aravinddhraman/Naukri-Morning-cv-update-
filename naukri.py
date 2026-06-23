@@ -10,6 +10,7 @@ import time
 from datetime import datetime
 from random import choice, randint
 from string import ascii_uppercase, digits
+from dotenv import load_dotenv
 
 from pypdf import PdfReader, PdfWriter
 from reportlab.lib.pagesizes import letter
@@ -20,29 +21,43 @@ from selenium.webdriver.chrome.service import Service as ChromeService
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.chrome.service import Service as ChromeService
-import constants
 
-# Add folder Path of your resume
-originalResumePath = constants.ORIGINAL_RESUME_PATH
-# Add Path where modified resume should be saved
-modifiedResumePath = constants.MODIFIED_RESUME_PATH
+# Load environment variables from .env file
+load_dotenv()
 
-# Update your naukri username and password here before running
-username = constants.USERNAME
-password = constants.PASSWORD
-mob = constants.MOBILE
+# ----- Configuration from Environment Variables -----
+# These are loaded from .env file (see .env.example for template)
+# Create a .env file with your actual values before running
 
-# False if you dont want to add Random HIDDEN chars to your resume
-updatePDF = False
+ORIGINAL_RESUME_PATH = os.getenv("ORIGINAL_RESUME_PATH")
+MODIFIED_RESUME_PATH = os.getenv("MODIFIED_RESUME_PATH")
+NAUKRI_LOGIN_URL = os.getenv("NAUKRI_LOGIN_URL", "https://www.naukri.com/nlogin/login")
+NAUKRI_PROFILE_URL = os.getenv("NAUKRI_PROFILE_URL", "https://www.naukri.com/mnjuser/profile")
+USERNAME = os.getenv("NAUKRI_USERNAME")
+PASSWORD = os.getenv("NAUKRI_PASSWORD")
+MOBILE = os.getenv("NAUKRI_MOBILE")
 
-# If Headless = True, script runs Chrome in headless mode without visible GUI
-headless = False
+# Optional settings with defaults
+UPDATE_PDF = os.getenv("UPDATE_PDF", "False").lower() == "true"
+HEADLESS = os.getenv("HEADLESS", "False").lower() == "true"
+CHROME_PROFILE_DIR = os.getenv("CHROME_PROFILE_DIR", "./chrome_profile")
+
+# Validate required environment variables
+required_vars = {
+    "NAUKRI_USERNAME": USERNAME,
+    "NAUKRI_PASSWORD": PASSWORD,
+    "NAUKRI_MOBILE": MOBILE,
+    "ORIGINAL_RESUME_PATH": ORIGINAL_RESUME_PATH,
+    "MODIFIED_RESUME_PATH": MODIFIED_RESUME_PATH,
+}
+
+missing_vars = [var for var, value in required_vars.items() if not value]
+if missing_vars:
+    print(f"ERROR: Missing required environment variables: {', '.join(missing_vars)}")
+    print("Please create a .env file with your credentials. See .env.example for template.")
+    sys.exit(1)
 
 # ----- No other changes required -----
-
-# Set login URL
-NaukriURL = constants.NAUKRI_LOGIN_URL
 
 logging.basicConfig(
     level=logging.INFO, filename="naukri.log", format="%(asctime)s    : %(message)s"
@@ -53,9 +68,15 @@ os.environ["WDM_LOG_LEVEL"] = "0"
 
 
 def log_msg(message):
-    """Print to console and store to Log"""
-    print(message)
-    logging.info(message)
+    """Print to console and store to Log (with sensitive data redaction)"""
+    sanitized = message
+    # Redact credentials if they appear in logs
+    sensitive_fields = [USERNAME, PASSWORD, MOBILE]
+    for field in sensitive_fields:
+        if field and field in sanitized:
+            sanitized = sanitized.replace(field, "***REDACTED***")
+    print(sanitized)
+    logging.info(sanitized)
 
 
 def catch(error):
@@ -228,6 +249,8 @@ def LoadNaukri(headless):
     options.add_argument("--start-maximized")  # ("--kiosk") for MAC
     options.add_argument("--disable-popups")
     options.add_argument("--disable-gpu")
+    # Use dedicated Chrome profile to isolate cookies/sessions
+    options.add_argument(f"--user-data-dir={CHROME_PROFILE_DIR}")
     if headless:
         options.add_argument("--disable-dev-shm-usage")
         options.add_argument("headless")
@@ -242,7 +265,7 @@ def LoadNaukri(headless):
     log_msg("Google Chrome Launched!")
 
     driver.implicitly_wait(5)
-    driver.get(NaukriURL)
+    driver.get(NAUKRI_LOGIN_URL)
     return driver
 
 
@@ -275,10 +298,10 @@ def naukriLogin(headless=False):
 
         if emailFieldElement is not None:
             emailFieldElement.clear()
-            emailFieldElement.send_keys(username)
+            emailFieldElement.send_keys(USERNAME)
             time.sleep(1)
             passFieldElement.clear()
-            passFieldElement.send_keys(password)
+            passFieldElement.send_keys(PASSWORD)
             time.sleep(1)
             loginButton.send_keys(Keys.ENTER)
             time.sleep(3)
@@ -336,7 +359,7 @@ def UpdateProfile(driver):
             mobFieldElement = GetElement(driver, mobXpath, locator="XPATH")
             if mobFieldElement:
                 mobFieldElement.clear()
-                mobFieldElement.send_keys(mob)
+                mobFieldElement.send_keys(MOBILE)
                 driver.implicitly_wait(2)
                 
             saveFieldElement = GetElement(driver, saveXpath, locator="XPATH")
@@ -353,7 +376,7 @@ def UpdateProfile(driver):
             mobFieldElement = GetElement(driver, mobXpath, locator="XPATH")
             if mobFieldElement:
                 mobFieldElement.clear()
-                mobFieldElement.send_keys(mob)
+                mobFieldElement.send_keys(MOBILE)
                 driver.implicitly_wait(2)
     
             saveFieldElement = GetElement(driver, saveXpath, locator="XPATH")
@@ -388,7 +411,7 @@ def UpdateResume():
 
         packet.seek(0)
         new_pdf = PdfReader(packet)
-        with open(originalResumePath, "rb") as f:
+        with open(ORIGINAL_RESUME_PATH, "rb") as f:
             existing_pdf = PdfReader(f)
             pagecount = len(existing_pdf.pages)
             print("Found %s pages in PDF" % pagecount)
@@ -402,13 +425,13 @@ def UpdateResume():
             output.add_page(page)
 
             # Save the new resume file
-            with open(modifiedResumePath, "wb") as outputStream:
+            with open(MODIFIED_RESUME_PATH, "wb") as outputStream:
                 output.write(outputStream)
-            print("Saved modified PDF: %s" % modifiedResumePath)
-            return os.path.abspath(modifiedResumePath)
+            print("Saved modified PDF: %s" % MODIFIED_RESUME_PATH)
+            return os.path.abspath(MODIFIED_RESUME_PATH)
     except Exception as e:
         catch(e)
-    return os.path.abspath(originalResumePath)
+    return os.path.abspath(ORIGINAL_RESUME_PATH)
 
 
 
@@ -421,7 +444,7 @@ def UploadResume(driver, resumePath):
         saveXpath = "//button[@type='button']"
         close_locator = "//*[contains(@class, 'crossIcon')]"
 
-        driver.get(constants.NAUKRI_PROFILE_URL)
+        driver.get(NAUKRI_PROFILE_URL)
 
         time.sleep(2)
         if WaitTillElementPresent(driver, close_locator, "XPATH", 10):
@@ -471,14 +494,14 @@ def main():
         status, driver = naukriLogin(headless)
         if status:
             UpdateProfile(driver)
-            if os.path.exists(originalResumePath):
-                if updatePDF:
+            if os.path.exists(ORIGINAL_RESUME_PATH):
+                if UPDATE_PDF:
                     resumePath = UpdateResume()
                     UploadResume(driver, resumePath)
                 else:
-                    UploadResume(driver, originalResumePath)
+                    UploadResume(driver, ORIGINAL_RESUME_PATH)
             else:
-                log_msg("Resume not found at %s " % originalResumePath)
+                log_msg("Resume not found at %s " % ORIGINAL_RESUME_PATH)
 
     except Exception as e:
         catch(e)
