@@ -1,426 +1,118 @@
-# Job Search Pipeline for Aravind
+# Daily Naukri Update
+[![license](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://github.com/Aravinddhraman/Naukri-CV-Updated-Daily-Morning/blob/master/LICENSE) 
+[![Test](https://github.com/Aravinddhraman/Naukri-CV-Updated-Daily-Morning/actions/workflows/main.yml/badge.svg?branch=master)](https://github.com/Aravinddhraman/Naukri-CV-Updated-Daily-Morning/actions/workflows/main.yml)
+[![made-with-python](https://img.shields.io/badge/Made%20with-Python-1f425f.svg)](https://www.python.org/) 
 
-[![license](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-18%2B-green.svg)](https://nodejs.org/)
-[![made-with-javascript](https://img.shields.io/badge/Made%20with-JavaScript-1f425f.svg)](https://www.javascript.com/)
 
-### Automated Job Search & Matching Pipeline
+### Selenium and Python powered automation script
 
-This script automates job searching from Indeed and LinkedIn, matches jobs against your profile, and sends you daily email notifications with the best matches.
+This script automates information updates on the job portal "Naukri". Most recruiters may filter users with the most recent updates on their profile.
 
-Use this script to search for jobs on schedule every day; this can be completed in seconds.
+Use this script to update your Naukri Profile on schedule every day; this can be completed in seconds.
 
-In order to use this, you need Node.js 18+, npm, and Git on your machine.
+In order to use this, you need Git, Python 3, and Google Chrome on your machine.
 
-## Features
-
-- **Automated Scraping**: Scrapes 50+ jobs daily from Indeed and LinkedIn (India)
-- **Smart Matching**: AI-powered matching algorithm with ≥80% threshold
-- **Excel Export**: Generates `jobs_YYYY-MM-DD.xlsx` with all matches
-- **Gmail Notifications**: Daily email with top 20 job matches
-- **Tier 1 Autofill**: Playwright-powered form autofill for high-match jobs (≥90%)
-- **Secure Credentials**: Windows Credential Manager integration
-- **Apply Logging**: Complete audit trail in `apply_log.json`
-
-## Profile
-
-- **Role**: Principal IT Infrastructure Consultant
-- **Skills**: Windows Server, Active Directory, VMware ESXi, Azure, PowerShell, SCCM, AWS
-- **Location**: Bengaluru, India
-- **Experience**: 12+ years
 
 ## Installation
 
-### Prerequisites
-
-- [Node.js 18+](https://nodejs.org/)
-- npm or yarn
-- Windows 10/11 (for Credential Manager support)
-- Git
-
-### Setup Steps
-
-1. **Clone or Fork this repository**
-   ```bash
-   git clone https://github.com/yourusername/job-search-pipeline.git
-   cd job-search-pipeline
+ - Install [Python 3.10+](https://www.python.org/getit/) and run the below commands
+  - Clone or Fork this repository
+    ```bash
+    git clone https://github.com/Aravinddhraman/Naukri-CV-Updated-Daily-Morning.git
+    cd Naukri-CV-Updated-Daily-Morning
+    pip install --upgrade pip
+    ```
+  - For detailed step-by-step instructions, see [USAGE.txt](USAGE.txt)
+ - Create a virtual environment for installing dependencies
    ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
+   python3 -m venv .venv
+   ./.venv/bin/activate.ps1  # or  ./.venv/Scripts/Activate.ps1
+   # source ./.venv/bin/activate  # command for macOS/linux
+   # Install dependencies
+   pip install -r requirements.txt
    ```
-
-3. **Install Playwright browsers**
-   ```bash
-   npx playwright install chromium
+ - Set up secure file permissions
    ```
-
-4. **Run the setup script**
-   ```bash
-   npm run setup
-   ```
+   # Linux/macOS:
+   bash setup_permissions.sh
    
-   This will guide you through:
-   - Gmail App Password configuration
-   - Apify API Token (optional, for real scraping)
-   - Resume path configuration
-
-5. **Configure credentials manually (alternative)**
-   
-   Copy `.env.example` to `.env` and fill in your credentials:
-   ```bash
-   copy .env.example .env
-   # or on macOS/Linux:
-   # cp .env.example .env
+   # Windows (PowerShell as Administrator):
+   icacls .env /inheritance:r /grant:r "$env:USERNAME:R"
    ```
-   
-   Edit `.env` with your credentials:
-   ```env
-   GMAIL_EMAIL=your-email@gmail.com
-   GMAIL_APP_PASSWORD=your-app-password
-   APIFY_API_TOKEN=your-apify-token
-   RESUME_PATH=./Job1/Resume_Aravind.docx
+ - Create your `.env` file from the template
    ```
+   cp .env.example .env
+   # Edit .env with your actual credentials (DO NOT commit this file!)
+   ```
+ > [!WARNING]
+   > NEVER commit `.env` or any file containing credentials to Git. See [SECURITY.md](SECURITY.md) for details.
 
-> [!WARNING]
-> NEVER commit `.env` or any file containing credentials to Git. See [CREDENTIALS_SETUP_GUIDE.txt](CREDENTIALS_SETUP_GUIDE.txt) for details.
-
-## Usage
-
-### Basic Commands
-
+### Run the Script
 ```bash
-# Run full pipeline (Indeed + LinkedIn)
-npm run scrape
-
-# Scrape only LinkedIn
-npm run scrape:linkedin
-
-# Scrape only Indeed
-npm run scrape:indeed
-
-# Test with sample data (no API required)
-npm test
-
-# Run with Tier 1 autofill (opens browser for high-match jobs)
-npm run apply:tier1
+python naukri.py
 ```
 
-### Command Line Options
 
-```bash
-# Scrape specific platform
-node job-pipeline.js --platform=indeed
-node job-pipeline.js --platform=linkedin
+## Browsers support
 
-# Enable Tier 1 autofill
-node job-pipeline.js --apply-tier1
+| [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/chrome/chrome_48x48.png" alt="Chrome" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)<br>Chrome |
+| --------- |
+| last 10 versions
 
-# Test mode (uses sample data)
-node job-pipeline.js --test
-```
 
-## How It Works
+## Contribute
 
-### 1. Job Scraping
+Contributions are always welcome!
 
-The pipeline scrapes jobs from:
-- **Indeed**: Using Apify's Indeed scraper
-- **LinkedIn**: Using Apify's LinkedIn Jobs scraper
-
-Jobs are filtered by:
-- Location (Bangalore, Remote, India)
-- Role relevance (Cloud, Azure, VMware, Windows, Infrastructure)
-- Freshness (posted within 24 hours)
-
-### 2. Profile Matching
-
-Each job is scored 0-100 based on:
-
-| Category | Weight | Description |
-|----------|--------|-------------|
-| Role Match | 30 pts | Exact/partial match with preferred roles |
-| Skills Match | 30 pts | Skills mentioned in job description |
-| Keywords | 20 pts | High/medium/low priority keywords |
-| Experience Level | 10 pts | Senior, Lead, Principal, Consultant, etc. |
-| Location | 10 pts | Bangalore > Remote > India |
-
-**Penalties**: -20 points for excluded keywords (fresher, entry level, intern, etc.)
-
-### 3. Excel Export
-
-Generates `jobs_YYYY-MM-DD.xlsx` with columns:
-- Job Title
-- Company
-- Platform
-- Location
-- Apply URL
-- Match %
-- Matched Skills
-- Posted Date
-- Timestamp
-
-### 4. Email Notification
-
-Sends Gmail notification with:
-- Subject: `Daily Job Matches (≥80%) - DD/MM/YYYY`
-- Top 20 matches with:
-  - Job title & company
-  - Platform & location
-  - Match percentage
-  - Direct apply URL
-  - Top 5 matched skills
-
-### 5. Tier 1 Autofill (Supervised Mode)
-
-For jobs with ≥90% match:
-1. Opens browser in supervised mode (visible)
-2. Navigates to application URL
-3. Waits for your confirmation
-4. Autofills:
-   - Name
-   - Email
-   - Phone (if in profile)
-   - Resume upload
-5. Waits for you to review and submit
-6. Logs the attempt
-
-**Note**: This is semi-automated. You must manually review and submit each application.
-
-### 6. Apply Logging
-
-All application attempts are logged to `apply_log.json`:
-```json
-{
-  "timestamp": "2024-01-15T10:30:00.000Z",
-  "jobTitle": "Principal IT Infrastructure Consultant",
-  "company": "Microsoft",
-  "platform": "LinkedIn",
-  "applyUrl": "https://linkedin.com/jobs/view/123",
-  "matchScore": 95,
-  "status": "completed",
-  "error": null
-}
-```
-
-## File Structure
-
-```
-Portfolio/
-├── job-pipeline.js          # Main pipeline script
-├── setup-credentials.js     # Credential setup wizard
-├── profile.json             # Your profile & preferences
-├── package.json             # Dependencies
-├── .env.example             # Environment template
-├── .env                     # Your credentials (git-ignored)
-├── .gitignore               # Git ignore rules
-├── apply_log.json           # Application logs (append mode)
-├── jobs_YYYY-MM-DD.xlsx     # Daily job matches
-├── Job1/
-│   ├── Resume_Aravind.docx  # Your resume
-│   └── ...
-├── config/
-│   └── profileLoader.js     # Profile configuration loader
-├── services/
-│   ├── scraper.js           # Job scraping services
-│   └── matcher.js           # Job matching algorithm
-├── utils/
-│   └── helpers.js           # Utility functions
-├── CREDENTIALS_SETUP_GUIDE.txt  # Detailed credential setup
-├── CREDENTIALS_AND_CONFIG_GUIDE.txt  # Configuration reference
-└── README.md                # This file
-```
+Please read the [contribution guidelines](contributing.md) first.
 
 ## Security
 
-### Credential Storage
+See [SECURITY.md](SECURITY.md) for complete security guidelines.
 
-**Primary**: Windows Credential Manager (via `keytar`)
-- Secure, encrypted storage
-- Integrated with Windows security
-- No plaintext passwords
-
-**Fallback**: `.env` file
-- Ensure `.env` is in `.gitignore`
-- Never commit credentials to Git
-- Use environment variables in production
-
-### Best Practices
-
-1. **Never hardcode credentials** in scripts
-2. **Use Gmail App Password** (not your main password)
-3. **Enable 2FA** on Gmail
-4. **Rotate API tokens** regularly
-5. **Review apply_log.json** for audit trail
-6. **Keep `.env` file secure** and never commit to Git
-
-### Quick Security Checklist
-
+Quick checklist:
 - [ ] `.env` file created with your credentials (not committed to Git)
-- [ ] Gmail 2FA enabled
-- [ ] Using Gmail App Password (not main password)
-- [ ] `.gitignore` includes `.env` and credential files
-- [ ] Apify API token has appropriate permissions
-- [ ] Resume file path is correct and accessible
+- [ ] Run `python check_git_safety.py` to verify no secrets in Git history
+- [ ] File permissions set via `setup_permissions.sh`
+- [ ] Naukri account has 2FA enabled (if supported)
 
-## Configuration
+## Disclaimer
 
-### Profile Customization
+This script is not affiliated with or endorsed by Naukri.com.
 
-Edit `profile.json` to update:
-- Skills & certifications
-- Preferred roles & companies
-- Keywords (high/medium/low priority)
-- Excluded keywords
-- Minimum match score
-- Location preferences
+It is intended for personal use to help improve profile visibility, but results are not guaranteed. Effectiveness may vary based on recruiter behavior and platform factors.
 
-See [CREDENTIALS_AND_CONFIG_GUIDE.txt](CREDENTIALS_AND_CONFIG_GUIDE.txt) for detailed configuration options.
+Ensure compliance with Naukri.com's terms of service. The script does not store or share personal data. Use responsibly and at your own risk.
 
-### Thresholds
 
-Adjust in `config/profileLoader.js` or via environment variables:
-- `MIN_MATCH_SCORE`: 80 (default) - Minimum match to include
-- `TIER1_THRESHOLD`: 90 (default) - Tier 1 for autofill
-- `TIER2_THRESHOLD`: 75 (default) - Tier 2 for review
-- `TIER3_THRESHOLD`: 60 (default) - Tier 3 for manual apply
-- `TOP_JOBS_EMAIL`: 20 (default) - Jobs in email
-- `MAX_RESULTS`: 50 (default) - Max jobs to scrape
+## Contributors
 
-## Scheduling
+ - Aravindh Dharaman ([Aravinddhraman](https://github.com/Aravinddhraman))
+ - Naveenchandar ([navchandar](https://github.com/navchandar))
+ - Jay Bhavsar ([jbhv12](https://github.com/jbhv12))
+ - Kowshika ([kowshika-n](https://github.com/kowshika-n))
+ - Prashanth Raju ([sg-prashanth-raju](https://github.com/sg-prashanth-raju))
+ - Ram Gopal Dubey ([dubeyram](https://github.com/dubeyram))
 
-### Windows Task Scheduler
-
-1. Open Task Scheduler
-2. Create Basic Task → "Daily Job Search"
-3. Trigger: Daily at 9:00 AM
-4. Action: Start a program
-   - Program: `node`
-   - Arguments: `C:\Temp\Job\Portfolio\Job3\job-pipeline.js`
-   - Start in: `C:\Temp\Job\Portfolio\Job3`
-5. Check "Run whether user is logged on or not"
-
-### n8n Automation
-
-Import this workflow to n8n:
-1. Schedule Trigger (Daily 9 AM)
-2. Execute Command: `node job-pipeline.js`
-3. (Optional) Slack/Teams notification
-
-## Troubleshooting
-
-### No jobs scraped
-- Check Apify API token in `.env`
-- Verify internet connection
-- Check Apify account credits
-- Ensure LinkedIn/Indeed are accessible
-
-### Email not sent
-- Verify Gmail App Password
-- Check Gmail security settings
-- Ensure 2FA is enabled on Gmail
-- Verify `GMAIL_EMAIL` in `.env`
-
-### Playwright not working
-- Run `npx playwright install chromium`
-- Check if resume file exists at `RESUME_PATH`
-- Verify apply URL is accessible
-
-### Keytar errors
-- Install Visual Studio C++ Build Tools
-- Or use `.env` fallback (less secure)
-
-### Matcher errors
-- Ensure `profile.json` is valid JSON
-- Check that all required fields are present in profile
-- Verify job data format from scrapers
-
-## API Costs
-
-**Apify Pricing**:
-- Free tier: $5/month credits
-- Indeed scraper: ~$0.01 per job
-- LinkedIn scraper: ~$0.02 per job
-- 50 jobs/day ≈ $1-2/month
-
-**Alternative**: Use sample data (no cost) by leaving `APIFY_API_TOKEN` empty.
-
-## Advanced Usage
-
-### Custom Scrapers
-
-Add new platforms in `services/scraper.js`:
-```javascript
-async function scrapeCustomJobs() {
-    // Your scraping logic
-    return jobs;
-}
-```
-
-### Custom Matching
-
-Modify `services/matcher.js` to:
-- Add custom scoring rules
-- Adjust weights
-- Add company preferences
-- Filter by salary range
-
-### Batch Applications
-
-For multiple Tier 1 jobs:
-```bash
-node job-pipeline.js --apply-tier1
-```
-
-The script will:
-1. Open each job in browser
-2. Autofill form
-3. Wait for your confirmation
-4. Log the attempt
-5. Move to next job
-
-## Support
-
-For issues or questions:
-1. Check `apply_log.json` for errors
-2. Review console output
-3. Verify credentials in `.env`
-4. Test with `npm test` (sample data)
-5. Review [CREDENTIALS_SETUP_GUIDE.txt](CREDENTIALS_SETUP_GUIDE.txt)
-6. Review [CREDENTIALS_AND_CONFIG_GUIDE.txt](CREDENTIALS_AND_CONFIG_GUIDE.txt)
+## Donate
+[![Paypal Badge](https://img.shields.io/badge/-Paypal-0070ba?style=flat-square&logo=data%3Aimage%2Fjpeg%3Bbase64%2C%2F9j%2F4AAQSkZJRgABAQAAAQABAAD%2F2wBDAAIBAQIBAQICAgICAgICAwUDAwMDAwYEBAMFBwYHBwcGBwcICQsJCAgKCAcHCg0KCgsMDAwMBwkODw0MDgsMDAz%2F2wBDAQICAgMDAwYDAwYMCAcIDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAz%2FwgARCAAwADADAREAAhEBAxEB%2F8QAHQAAAgIBBQAAAAAAAAAAAAAABwgGCQIAAwQFCv%2FEABwBAAEEAwEAAAAAAAAAAAAAAAYCAwcIAAEFBP%2FaAAwDAQACEAMQAAAAdZSiYpqCdXycvSppyvSMUbKuLEBqPeeyxsX4su2oRUX2QQweZr0j8qBdJUyhfS8vqPk%2FEV3tVbWaafq4naOlKlyuxybCnaAD9sq5XBxxSVysGLjOdMLWa4WvNYLKIfSoU5sq7yAEYZOOCWb7LwozP%2F%2FEAD0QAAAFAwMBBAQJDQAAAAAAAAECAwQFBgcIABESCSExUbUKd5bTExQXIiM4cYGyMjM3QUJHV2GCg5Oh0f%2FaAAgBAQABPwDA%2FBOyVX4SWdlpaztqZKVlKHhHTx68pJg4cO11GCBzqqHMkJjnMYRMYwiOpvA%2FHWnYpZ49srZts2aJmUWWNRkcBCFKG5hH6HuAA30NqsOAP2W%2FsH7IR%2FuNQdjsQaheC1aW3sO4WN3FJSEf7jTXp94%2BuEiGJZGzqhD9oGCjY7tAf7Os7MFLJ0dhFeSWibNWqi5SLoabeNHbOk2CLhmsmwXOmomoVIDEOUxQMBiiA66eX1ArGer%2BA8tQ11vLjrUB0%2Fat%2BKujs3z8SNkxIqKahimHifYQ7e42lq4lEC8jzEmUviLs%2FwD3Ta6Mk0U5pT0omYP2ivVCj%2BLXo4eXVUVjcyq6Cm6gfTER8QTeMwevTKmanKYxRKnyEfyuW466gwGHAC%2BX0n7v5%2Fy1xrp5ciYBWOKHYBbfQHlzfXpM9x14K0Nu4NAwcJp0%2BFwX%2BSZUBLqpltkiE8e3RC8zCBS8x8ADfXSKoCoLP3IYVYJVmK8m7aJtC8vzqQn3NyAB%2FwBDrqF%2FUAvoXwt9PeWrjrp8Bw6fdkDeNvYDy5vr0mWuzvr80NT3MTN2EWq7%2FqUMBR%2FBrFzGSlbuW6WlqgZKulwcCinxUMQOIfZq32CNKtDg8h6QcvBKOxVNlVQ3%2B4dtYOYMzU5WEZUEwzJHQ0SsksVuqUyainEdwKBdg27tdQr5mAV9fV9P%2BWuddPMAPgFY3l%2FD%2BB8uQ11P%2Bjlc7N%2FIY9VRFQQDWNSQM3bJuhUE5CchEAHYNU3jdIYsMho2SdM3r9qqZRRRrv8ABmEw7bBv9msE6EYw2MdLqHj2qbtymdZUTIFBQxvhTB2jtv3AGg7zcdvm9gB%2BouuoaQwYB3z9X0%2F5c41g5nRY%2BlMG7NRMteW1cXLRVEQjV4ydVbHoOGixGCJTpqEOqBiHIYBKJTAGidQ%2BwJQMX5cbPe2kb77U3d%2FDmpZo0k%2BuDYV2%2BOO5llawj%2BRjfcvqDz0x0gYdFmxvVZtq1alEqSZKyjgAgf5tE6h1gOH6c7P%2B2cb77Wc2dllKtwfvHExd5LVyspK0PNs2bJnVrBZw7WUYLkTTTTKqJjnMbYoFKA6%2F%2F8QAJREAAQMDAgYDAAAAAAAAAAAAAQACAwQFEQYhBxASEyIxQVFS%2F9oACAECAQE%2FAPTyVEySeQRsCFhuDvcZTrFVN9xqSLtPDZRhNGHloRHytDUzJ7k1jgjBGwbgLs0rh5ALiJZqQQNqIAnHJ8VnA6VwspuueSX84VwLx8ppL1WWyOS2TOn9Y2VQOlxaz7K9vXC2EMppXfrCgoWTjL06O307vMgFa21tSw0rqGl3JUjhISftAjGXLSesKOgpe28bqxXZtZRiePYFa9uM0t3lLX%2BITnuduTyzhqcD1BoCptWXWKM08cmGKoqHzydx5yTz%2F8QAJREAAQMCBgIDAQAAAAAAAAAAAQACAwQRBQYSISJRBzEQFUET%2F9oACAEDAQE%2FAG%2BrIyCPmUa%2BDtMxCDtMlAFmFWYNym%2Fqx%2BoMVEXD2mTTu9FXqO1lzEJGnROVZhGoot2t0s4TD%2BTG9qhYAdSufZNlmjNx%2B3pqWgfyaTdUz7Qt%2FTYIbut2s3uvI1vSztnWuwiqFPRuspM2ZoxFuhriWnoLxp41r6itbiNe06RvuomiOPirtJ4hYzgdTUPL2ryPSzfdSQyb2svFGERQZchbJGNe97hMY1gs0W%2BOWi9lyMe6rcg4LUzCpliu8%2ByqSmjp4RFELAfP%2F9k%3D&logoColor=white&link=https://paypal.me/navchandar//)](https://paypal.me/navchandar/) 
+[![Ko-Fi Badge](https://img.shields.io/badge/-Buy%20a%20KoFi-ff5f5f?style=flat-square&logo=data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAEnQAABJ0Ad5mH3gAAAOiSURBVFhH7ZbLTxRBEMb963gkJIRleS4JyyJnDnqFKA%2BREOXAgcAJhAMEL77xoBdEjSQY8II3wchrgQUUdmZnusqvpofZzfDoBdF4mM2XSae3u%2BrXVdU1c4NLSv4rRUAmRUAmRUAmRUAmRUAmRUAmRUAmRUAmGYBo9jVlLfp1REfHfyjOZGjxM93v59JSMa6fp2QC2ssQMTkuuerqyjmQchTr38ICJZrE%2FllMBiB3M02KtEVflp0f2LmLJrUcV2PIwRBsy5bx2ndqTIR8aRmA1JYPpGDXdhxFsJdTFAzYsl1XhSftHNZrGkFc%2BUrLX2g7LSiYPM7K4NMCl5eH3EEmoO0dDQQf8Ef7BzwzQ733qKuLp6Zodw8EqDB%2B8pR6eqi7myYmaGs7h2joOGHLwSE3NIi1eJwnJ1l5GbRzwtTdU%2BhLqzggnNh16fAnd3aqqipqaBBVx%2BjWbZqb47t3KBaj%2BnqZxKC9nTY2XThGbLAXuxL57NDMY0FBkIjow8dgPlBxQFnLgplXs1RdrVpvcipFLS2EZ1OTcCQSMsYM1NaGNfxoAuuxC1R5ICQIVdzcLJcOBQCg9Y1CX1rFAVkWskAjI1RXCxpOJhUE00kPApJx0hcQe3sdrEeEcMUCIH2nYjG1uS0Fjr929wJHgS4RIRobo5oaam3V7uWsAYeewSCVUnV1PDCA0g6n7NojxEtLUiU6JJojJDhD%2FAD95u0ZKfN0TTWEK2PnbAxGR1G2ChVTGJ6ABsHDVerry7cibCm4ZTRxXbfMu%2FbSWrIWP3ioauJ%2BkAImTVNbSx0dlMlIg9BMf6sPedbBhB7IjkNDQ1wTVwFTczODBplCHzo89LrlCY33hHshgJ3jrBwJ49U1bmwM%2BdIyAZ10atiVCHlxkh4zOqpA4DEhg6gb7u%2Fn4ywuF3q3rNTSWLAAkQZjXlzkpqu%2By%2FJAiJD%2FApHTSz2Nj0v9trSAjAcHJX5K5Wm8Lf5gd492dunHOs2%2Fp55en%2BMsGqjYGgp85Jlw1ulpac3DwxI2ZPOEBuh6sezN7EvrQresrMxbPocGMgDRt1W5n8GtKYgTnlK8y8soW0mirvrC2GAXFmxucUWFbxAcZWWB8TNlAGLkBT%2FLCoBCQpyEww7Pi3T9PnsudkwcgUxAFRX0bl7sotPDsf7gKhQcn573ZuQkKytS77Bzfo5CMgFBCPj0NKfTwcdoUcKn5ouXPs1lVATQv1UEZFIEZFIEZFIEZFIEdLFKSn4Dz0s70NgRCBAAAAAASUVORK5CYII%3D&logoColor=1fb3ef&link=https://ko-fi.com/navchandar//)](https://ko-fi.com/navchandar/) 
+[![BuymeCoffee Badge](https://img.shields.io/badge/-Buy%20a%20Coffee-ff813f?style=flat-square&logo=data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAEnQAABJ0Ad5mH3gAAAP5SURBVFhH7ZdrTFNnGMfftvSUXmTcBtNCWy6mXBRoAZWL1GAgIRnSiGOZkmF0W3YpJEYXtIm3qPEWP%2BgHRRogQLgmEmPiEpOZGBSX%2BAUZLES3%2Bc0PRiMJX5a5ubPnlCMxT9tznrcDYxae%2FD6c0vP%2Bn185p%2B95ysTjnveKFSE1VoTU%2BF8Ina3NIjL4ST5aqwq30K3PCxzpViLVztVouSrcQk1FaSK59Hr93b0ulKAMn9Bs6wboIXcjVGlJcYt7DQpRhiRUk5UAVGfEGwTw4a7sZPNCQkNOMkoOhSQUo9OWlZXV%2FIdqbm622WwNeakoORSqUFdXl3wZoq3GxsalFBIEvdEYC5gAkxEwA2bTIpa3juGthXOAhVWAwSAsmdD%2B8rRUi%2FChWV%2FsENz5zJXHioBcVpjLCnJYgZOtfwO8LARypXfhHDjZ7WDF6UyjYVszEyAHJYdCEgJ2FaRAonh6o%2Fg74yPAnhxhULd3F6LMsFCFTlQ7rHEG6fhRSEsFppl4kf3wtST09EDZ24GRoApNf1cCoT996RJvWXBXBX6UhL4qZ5vSLSgwElShv45WgVCP1yneiMddFbgmCXmyNLtdH6HASFCFAGeyqb0yXey14a4KjEhCKas0Z2oyUVokOIRgn5W2Wq77OsCen5JuoOufUR%2F7JKHLH6%2B1J1kSLUZTrAEO7FaBSrKwOkGAsiaY7fGxKDYsJKHxPUXwKdva2k5EWy6Xy5OdgmLDQhKaO1QBQqOjo%2FJTgL%2Fchet9G60oNizUe2ibM8nr9crxnDUzMwOfZ%2BIL0mBEFfJX2bIz7HIHzhoaGgKheX8lygwLVWhoR64UOj8vN%2BEpv9%2BfnRqPAiNBFZoJ7tQTExNyE56qr6%2F35i%2FDxijE6Do6OuQmPJVhSzvssaO0SHAIua0f%2BHw%2BuQm55ubmpG9oUx5KiwSHUEtRqmdzpdyHXOPj4yA021qK0iLBIQS%2FyCC6s7MTNqTh4eGBgYG%2Bvr6enh6YbuGPcDUDgUB3d3dvb29%2Ff%2F%2Fg4ODIyMjY2FhdXd0GexKKUoBDCAYaEEKl1Wr0MRqDQWuM1QmCVqfTwHCIao%2BbekcDHELAy4MV%2FdtzwOzPB9q%2FH7N%2Ffgt5mgZ5%2FSt7dZ%2F9cYElGnWwy79oL0c5CvAJAb%2F4SqU9V3VMC45m5bZVaLkq3EKvj1V1NRDGtOBoxnWxFuAWAr6vIIxpwdHsXC11LlskGqF6Z5L6mBZgz06yGzvXobWqRCMEX5xXR6rESS2WWGRS%2Bvdc%2FTSqcPSaAgj9%2FG2JeE%2FAHovckYT2bXmHQudrM6eumKZusvBcYlPtrDLzXQmlxRmk%2FY5QaCGFaNY8%2FKaYCFpIIRqhZWVFSI0VIWWOe%2F4FR6A6eCoawHAAAAAASUVORK5CYII%3D&logoColor=white&link=https://www.buymeacoffee.com/navchandar//)](https://www.buymeacoffee.com/navchandar/) 
 
 ## Reference Links
 
-- [Node.js](https://nodejs.org/)
-- [Playwright](https://playwright.dev/)
-- [Apify](https://apify.com/)
-- [Gmail App Passwords](https://myaccount.google.com/security)
-- [How to Use Task Scheduler](https://www.wikihow.com/Open-Task-Scheduler-in-Windows-10)
+[Python 3+](https://www.python.org/downloads/)
 
-## License
+[Selenium 3+](https://www.selenium.dev/downloads/)
 
-MIT - Feel free to modify and use as needed.
+[Google Chrome](https://www.google.com/intl/en/chrome/?standalone=1)
 
-## Changelog
+[Chrome Driver](https://developer.chrome.com/docs/chromedriver/downloads)
 
-### v2.0.0 (Current)
-- ✅ Indeed + LinkedIn scraping
-- ✅ Profile-based matching (≥80%)
-- ✅ Excel export with auto-width
-- ✅ Gmail notifications
-- ✅ Playwright autofill (Tier 1)
-- ✅ Apply logging
-- ✅ Secure credential management
-- ✅ Windows Task Scheduler ready
-- ✅ Comprehensive documentation
+[How to Use Task Scheduler](https://www.wikihow.com/Open-Task-Scheduler-in-Windows-10)
 
-### v1.0.0 (Legacy)
-- Basic LinkedIn + Naukri scraping
-- Simple keyword matching
-- Excel export only
+## Documentation
 
----
-
-**Built for Aravind** | Principal IT Infrastructure Consultant | Bengaluru
-
+- [USAGE.txt](USAGE.txt) - Complete usage guide with setup, scheduling, and troubleshooting
+- [SECURITY.md](SECURITY.md) - Security best practices
+- [contributing.md](contributing.md) - Contribution guidelines
