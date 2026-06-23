@@ -25,14 +25,9 @@ jobs:
         uses: browser-actions/setup-chrome@v1.2.0
 
       - name: Setup ChromeDriver
-        run: |
-          CHROME_VERSION=$(chrome --version | grep -oP '\d+\.\d+\.\d+')
-          CHROMEDRIVER_VERSION=$(curl -s "https://chromedriver.storage.googleapis.com/LATEST_RELEASE_${CHROME_VERSION%.*}")
-          curl -s "https://chromedriver.storage.googleapis.com/${CHROMEDRIVER_VERSION}/chromedriver_linux64.zip" -o chromedriver.zip
-          unzip chromedriver.zip
-          sudo mv chromedriver /usr/local/bin/
-          sudo chmod +x /usr/local/bin/chromedriver
-          chromedriver --version
+        uses: nanasess/setup-chromedriver@v2
+        with:
+          chromedriver-version: '120.0.6099.129'
 
       - name: Install dependencies
         run: |
