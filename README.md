@@ -18,7 +18,7 @@ In order to use this, you need Git, Python 3, and Google Chrome on your machine.
  - Install [Python 3.10+](https://www.python.org/getit/) and run the below commands
   - Clone or Fork this repository
     ```bash
-git clone https://github.com/Aravinddhraman/Naukri-Morning-cv-update-.git
+    git clone https://github.com/Aravinddhraman/Naukri-Morning-cv-update-.git
     cd Naukri-Morning-cv-update-
     pip install --upgrade pip
     ```
